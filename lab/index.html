@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealOptions Strategy Lab</title>
+<style>
+  :root {
+    --ink: #1c2733;
+    --muted: #5d6b7a;
+    --line: #dde4ea;
+    --paper: #f6f8fa;
+    --card: #ffffff;
+    --accent: #0b5fa5;
+    --accent-soft: #e8f1f9;
+    --good: #1d7a46;
+    --warn: #b0700e;
+    --bad: #b3392e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.5; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 80px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 12px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 20px; }
+  .context { color: var(--muted); margin: 6px 0 0; max-width: 78ch; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; align-items: end; }
+  .meta-row label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+  .meta-row input { width: 110px; }
+  input, textarea, select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  input:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  .options-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .option-card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--paper); }
+  .option-card h3 { margin: 0 0 6px; font-size: 1rem; }
+  .chip { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 8px; }
+  .option-card p { margin: 6px 0; font-size: 0.88rem; color: var(--muted); }
+  .option-card .gate { font-size: 0.8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .group-row td { background: var(--paper); font-weight: 600; font-size: 0.82rem; }
+  .assump-input { width: 76px; }
+  .badge { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; white-space: nowrap; }
+  .badge.ai-draft { background: #fdf3e3; color: var(--warn); }
+  .badge.human { background: #e6f4ec; color: var(--good); }
+  .badge.data { background: var(--accent-soft); color: var(--accent); }
+  .note-input { width: 100%; min-width: 220px; font-size: 0.82rem; color: var(--muted); border-color: transparent; background: transparent; }
+  .note-input:hover, .note-input:focus { border-color: var(--line); background: #fff; }
+  .btn { font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 7px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.1); color: #fff; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .draft-count { font-size: 0.85rem; color: var(--warn); font-weight: 600; margin-top: 10px; }
+  .draft-count.clear { color: var(--good); }
+  .bars { margin-top: 16px; display: grid; gap: 10px; }
+  .bar-row { display: grid; grid-template-columns: 200px 1fr 90px; gap: 10px; align-items: center; font-size: 0.85rem; }
+  .bar-track { position: relative; height: 22px; background: var(--paper); border-radius: 5px; overflow: hidden; }
+  .bar-range { position: absolute; top: 0; bottom: 0; background: var(--accent-soft); }
+  .bar-ev { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+  #memoBox { white-space: pre-wrap; font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.82rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin-top: 14px; max-height: 520px; overflow: auto; }
+  textarea.io { width: 100%; height: 120px; margin-top: 10px; font-family: Consolas, monospace; font-size: 0.78rem; }
+  .hint { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  .flash { font-size: 0.85rem; margin-left: 8px; color: var(--good); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Step 1: decision header -->
+  <div class="step" id="decisionHeader">
+    <h2>Step 1 · The decision</h2>
+    <h1 id="decisionTitle"></h1>
+    <p class="context" id="decisionContext"></p>
+    <div class="meta-row">
+      <div><label>Decider</label><span id="decisionDecider"></span></div>
+      <div><label>As of</label><span id="decisionAsOf"></span></div>
+      <div><label>Unit</label><span id="decisionUnit"></span></div>
+      <div><label for="horizonInput">Horizon (years)</label><input id="horizonInput" type="number" step="0.25" min="0"></div>
+      <div><label for="discountInput">Discount rate (annual)</label><input id="discountInput" type="number" step="0.005" min="0" max="1"></div>
+    </div>
+    <p class="hint">Case Study 001 (Janus Henderson) is preloaded. The full original analysis lives in the <a href="../index.html">10-tab case study app</a>.</p>
+  </div>
+
+  <!-- Step 2: options -->
+  <div class="step">
+    <h2>Step 2 · The options</h2>
+    <div class="options-row" id="optionsRow"></div>
+  </div>
+
+  <!-- Step 3: assumptions -->
+  <div class="step">
+    <h2>Step 3 · Assumptions</h2>
+    <p class="hint">Every number is yours to own. Editing an <strong>AI draft</strong> marks it <strong>human</strong>. Ranges are low / base / high; probabilities are 0–100%.</p>
+    <table>
+      <thead><tr><th style="width:26%">Parameter</th><th style="width:24%">Value</th><th style="width:10%">Source</th><th>Why this number</th></tr></thead>
+      <tbody id="assumptionsBody"></tbody>
+    </table>
+    <div class="draft-count" id="draftCount"></div>
+    <div class="btn-row">
+      <button class="btn" id="copyPromptBtn">Copy AI drafting prompt</button>
+      <button class="btn" id="importDraftBtn">Import drafted assumptions</button>
+      <button class="btn" id="exportDecisionBtn">Export decision JSON</button>
+      <button class="btn" id="resetBtn">Reset to case defaults</button>
+      <span class="flash" id="assumpFlash"></span>
+    </div>
+    <textarea class="io" id="ioBox" placeholder="Paste drafted-assumption JSON here, then click Import. Export also writes here." hidden></textarea>
+  </div>
+
+  <!-- Step 4: results & memo -->
+  <div class="step">
+    <h2>Step 4 · Compare &amp; decide</h2>
+    <div class="btn-row">
+      <button class="btn primary" id="runBtn">Run comparison (10,000 simulations)</button>
+      <button class="btn" id="copyMemoBtn" hidden>Copy memo</button>
+      <span class="flash" id="runFlash"></span>
+    </div>
+    <div id="resultsArea" hidden>
+      <table style="margin-top:16px">
+        <thead><tr><th>Option</th><th>Type</th><th>EV</th><th>P10</th><th>P90</th><th>P(beats sure thing)</th><th>Option premium</th></tr></thead>
+        <tbody id="resultsBody"></tbody>
+      </table>
+      <div class="bars" id="resultsBars"></div>
+      <div id="memoBox"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="decisionModel.js"></script>
+<script src="cases/case001-jhg.js"></script>
+<script>
+(function() {
+  'use strict';
+  var STORAGE_KEY = 'realOptionsStrategyLabV1';
+  var CASE_ID = 'case001-jhg';
+  var decision = loadDecision();
+
+  function caseDefaults() {
+    return JSON.parse(JSON.stringify(window.DecisionLabCases[CASE_ID]));
+  }
+
+  function loadDecision() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        if (saved && saved.id === CASE_ID && !window.DecisionLab.validateDecision(saved).length) return saved;
+      }
+    } catch (err) { /* fall through to defaults */ }
+    return caseDefaults();
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(decision));
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  function flash(id, text) {
+    var el = document.getElementById(id);
+    el.textContent = text;
+    setTimeout(function() { el.textContent = ''; }, 2500);
+  }
+
+  function invalidateResults() {
+    document.getElementById('resultsArea').hidden = true;
+    document.getElementById('copyMemoBtn').hidden = true;
+  }
+
+  // ---- Step 1 ----
+  function renderHeader() {
+    document.getElementById('decisionTitle').textContent = decision.title;
+    document.getElementById('decisionContext').textContent = decision.context;
+    document.getElementById('decisionDecider').textContent = decision.decider;
+    document.getElementById('decisionAsOf').textContent = decision.asOf;
+    document.getElementById('decisionUnit').textContent = decision.unit;
+    document.getElementById('horizonInput').value = decision.horizonYears;
+    document.getElementById('discountInput').value = decision.discountRate;
+  }
+  document.getElementById('horizonInput').addEventListener('change', function() {
+    decision.horizonYears = Number(this.value) || 0; save(); invalidateResults();
+  });
+  document.getElementById('discountInput').addEventListener('change', function() {
+    decision.discountRate = Number(this.value) || 0; save(); invalidateResults();
+  });
+
+  // ---- Step 2 ----
+  function renderOptions() {
+    document.getElementById('optionsRow').innerHTML = decision.options.map(function(option) {
+      return '<div class="option-card">' +
+        '<span class="chip">' + esc(option.optionType) + '</span>' +
+        '<h3>' + esc(option.name) + '</h3>' +
+        '<p>' + esc(option.summary) + '</p>' +
+        (option.nextGate ? '<p class="gate"><strong>Next gate:</strong> ' + esc(option.nextGate) + '</p>' : '') +
+        (option.killCriteria ? '<p class="gate"><strong>Kill criteria:</strong> ' + esc(option.killCriteria) + '</p>' : '') +
+      '</div>';
+    }).join('');
+  }
+
+  // ---- Step 3 ----
+  function renderAssumptions() {
+    var rows = [];
+    decision.options.forEach(function(option) {
+      if (!option.parameters || !option.parameters.length) return;
+      rows.push('<tr class="group-row"><td colspan="4">' + esc(option.name) + '</td></tr>');
+      option.parameters.forEach(function(param) {
+        var inputs;
+        if (param.kind === 'range') {
+          inputs = ['low', 'base', 'high'].map(function(field) {
+            return '<input class="assump-input" type="number" step="any" data-key="' + esc(param.key) + '" data-field="' + field + '" value="' + esc(param[field]) + '" title="' + field + '">';
+          }).join(' ');
+        } else {
+          inputs = '<input class="assump-input" type="number" step="any" data-key="' + esc(param.key) + '" data-field="value" value="' + esc(param.value) + '">' +
+            (param.kind === 'probability' ? ' %' : '');
+        }
+        rows.push('<tr>' +
+          '<td>' + esc(param.label) + '</td>' +
+          '<td>' + inputs + '</td>' +
+          '<td><span class="badge ' + esc(param.source) + '">' + esc(param.source) + '</span></td>' +
+          '<td><input class="note-input" data-key="' + esc(param.key) + '" data-field="note" value="' + esc(param.note) + '"></td>' +
+        '</tr>');
+      });
+    });
+    document.getElementById('assumptionsBody').innerHTML = rows.join('');
+    renderDraftCount();
+
+    document.querySelectorAll('#assumptionsBody input').forEach(function(input) {
+      input.addEventListener('change', function() {
+        var param = window.DecisionLab.buildParamMap(decision)[this.dataset.key];
+        if (!param) return;
+        if (this.dataset.field === 'note') {
+          param.note = this.value;
+        } else {
+          param[this.dataset.field] = Number(this.value);
+          param.source = 'human'; // a touched number is an owned number
+        }
+        save();
+        invalidateResults();
+        renderAssumptions();
+      });
+    });
+  }
+
+  function renderDraftCount() {
+    var drafts = window.DecisionLab.countUnreviewedDrafts(decision);
+    var el = document.getElementById('draftCount');
+    el.className = 'draft-count' + (drafts ? '' : ' clear');
+    el.textContent = drafts
+      ? '⚠ ' + drafts + ' assumption' + (drafts === 1 ? '' : 's') + ' still ' + (drafts === 1 ? 'is' : 'are') + ' unreviewed AI drafts.'
+      : '✓ All assumptions are human-reviewed or data-sourced.';
+  }
+
+  document.getElementById('copyPromptBtn').addEventListener('click', function() {
+    navigator.clipboard.writeText(window.DecisionLab.buildDraftingPrompt(decision)).then(function() {
+      flash('assumpFlash', 'Prompt copied — paste it into Claude, then import the JSON reply.');
+    });
+  });
+
+  document.getElementById('importDraftBtn').addEventListener('click', function() {
+    var box = document.getElementById('ioBox');
+    if (box.hidden || !box.value.trim()) { box.hidden = false; box.focus(); return; }
+    var outcome = window.DecisionLab.applyDraftedAssumptions(decision, box.value);
+    if (outcome.error) { flash('assumpFlash', outcome.error); return; }
+    save(); invalidateResults(); renderAssumptions();
+    box.value = ''; box.hidden = true;
+    flash('assumpFlash', outcome.applied + ' assumption(s) imported as AI drafts — review them.');
+  });
+
+  document.getElementById('exportDecisionBtn').addEventListener('click', function() {
+    var box = document.getElementById('ioBox');
+    box.hidden = false;
+    box.value = JSON.stringify(decision, null, 2);
+    flash('assumpFlash', 'Decision JSON written below.');
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function() {
+    decision = caseDefaults();
+    save(); invalidateResults();
+    renderHeader(); renderOptions(); renderAssumptions();
+    flash('assumpFlash', 'Reset to case defaults.');
+  });
+
+  // ---- Step 4 ----
+  var lastMemo = '';
+  document.getElementById('runBtn').addEventListener('click', function() {
+    var issues = window.DecisionLab.validateDecision(decision);
+    if (issues.length) { flash('runFlash', issues[0]); return; }
+    var comparison = window.DecisionLab.compareOptions(decision, 10000);
+    // Sensitivity of the winner; if the winner is a sure thing with nothing to
+    // vary, show what would have to be true for the runner-up to overtake it.
+    var swingsOptionId = comparison.results[0].optionId;
+    var swings = window.DecisionLab.sensitivity(decision, swingsOptionId, 4000);
+    if (!swings.length && comparison.results[1]) {
+      swingsOptionId = comparison.results[1].optionId;
+      swings = window.DecisionLab.sensitivity(decision, swingsOptionId, 4000);
+    }
+    renderResults(comparison);
+    lastMemo = window.DecisionLab.generateMemo(decision, comparison, swings, swingsOptionId);
+    document.getElementById('memoBox').textContent = lastMemo;
+    document.getElementById('resultsArea').hidden = false;
+    document.getElementById('copyMemoBtn').hidden = false;
+  });
+
+  document.getElementById('copyMemoBtn').addEventListener('click', function() {
+    navigator.clipboard.writeText(lastMemo).then(function() { flash('runFlash', 'Memo copied.'); });
+  });
+
+  function renderResults(comparison) {
+    var fmt = function(v) { return window.DecisionLab.fmt(decision, v); };
+    document.getElementById('resultsBody').innerHTML = comparison.results.map(function(r) {
+      return '<tr>' +
+        '<td><strong>' + esc(r.option.name) + '</strong></td>' +
+        '<td>' + esc(r.option.optionType) + '</td>' +
+        '<td><strong>' + fmt(r.mean) + '</strong></td>' +
+        '<td>' + fmt(r.p10) + '</td>' +
+        '<td>' + fmt(r.p90) + '</td>' +
+        '<td>' + (r.pBeatsBaseline == null ? '--' : Math.round(r.pBeatsBaseline * 100) + '%') + '</td>' +
+        '<td>' + (r.optionPremium == null ? '--' : fmt(r.optionPremium)) + '</td>' +
+      '</tr>';
+    }).join('');
+
+    var lows = comparison.results.map(function(r) { return r.p10; });
+    var highs = comparison.results.map(function(r) { return r.p90; });
+    var min = Math.min.apply(null, lows), max = Math.max.apply(null, highs);
+    var span = (max - min) || 1;
+    document.getElementById('resultsBars').innerHTML = comparison.results.map(function(r) {
+      var left = ((r.p10 - min) / span) * 100;
+      var width = ((r.p90 - r.p10) / span) * 100;
+      var evPos = ((r.mean - min) / span) * 100;
+      return '<div class="bar-row">' +
+        '<div>' + esc(r.option.name) + '</div>' +
+        '<div class="bar-track">' +
+          '<div class="bar-range" style="left:' + left + '%;width:' + width + '%"></div>' +
+          '<div class="bar-ev" style="left:' + evPos + '%"></div>' +
+        '</div>' +
+        '<div><strong>' + window.DecisionLab.fmt(decision, r.mean) + '</strong></div>' +
+      '</div>';
+    }).join('') + '<div class="hint">Shaded band = P10–P90 range; line = expected value.</div>';
+  }
+
+  renderHeader();
+  renderOptions();
+  renderAssumptions();
+})();
+</script>
+</body>
+</html>
