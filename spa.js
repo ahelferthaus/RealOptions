@@ -39,19 +39,6 @@
     initOverlapCalculator();
 })();
 
-function initOverlapCalculator() {
-    var inputs = ['instOverlap', 'intOverlap', 'insOverlap', 'retention', 'timeToClose'];
-    
-    for (var i = 0; i < inputs.length; i++) {
-        var slider = document.getElementById(inputs[i]);
-        if (slider) {
-            slider.oninput = calculateOverlapRisk;
-        }
-    }
-    
-    calculateOverlapRisk();
-}
-
 // Overlap Calculator
 function initOverlapCalculator() {
     var inputs = ['instOverlap', 'intOverlap', 'insOverlap', 'retention', 'timeToClose'];

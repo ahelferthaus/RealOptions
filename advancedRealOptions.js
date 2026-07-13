@@ -1,8 +1,18 @@
 // Advanced Real Options JavaScript
 
 // Normal distribution functions
+// Abramowitz & Stegun 7.1.26 polynomial approximation of erf (same approach
+// as strategyEngine.js and the inline index.html script) — no math.js needed.
+function erf(x) {
+    var sign = x < 0 ? -1 : 1;
+    var z = Math.abs(x);
+    var t = 1 / (1 + 0.3275911 * z);
+    var y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+    return sign * y;
+}
+
 function normalCDF(x) {
-    return 0.5 * (1 + math.erf(x / Math.sqrt(2)));
+    return 0.5 * (1 + erf(x / Math.sqrt(2)));
 }
 
 function bivariateNormal(a, b, rho) {
