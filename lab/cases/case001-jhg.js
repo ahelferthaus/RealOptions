@@ -5,6 +5,7 @@
 window.DecisionLabCases = window.DecisionLabCases || {};
 window.DecisionLabCases['case001-jhg'] = {
   id: 'case001-jhg',
+  shortName: 'Case 001 — Janus Henderson (JHG)',
   title: 'Accept the Trian/General Catalyst $52 all-cash offer for JHG, or hold?',
   context: 'Victory Capital withdrew its $57.04 stock-heavy bid on Mar 24, 2026; Trian/General Catalyst raised their all-cash offer from $49 to $52 per share, targeting a mid-2026 close. A JHG shareholder can sell into the offer now, hold through the expected close, or hold out betting on a final bump.',
   decider: 'JHG shareholder (personal portfolio)',

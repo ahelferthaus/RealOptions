@@ -55,6 +55,18 @@
         ? evalPayoff(spec.successSpec, paramMap, rng)
         : evalPayoff(spec.failureSpec, paramMap, rng);
     }
+    if (spec.kind === 'sum') {
+      var total = 0;
+      (spec.terms || []).forEach(function(term) {
+        total += (term.weight != null ? Number(term.weight) : 1) * evalPayoff(term.spec, paramMap, rng);
+      });
+      return total;
+    }
+    if (spec.kind === 'product') {
+      var prod = 1;
+      (spec.specs || []).forEach(function(inner) { prod *= evalPayoff(inner, paramMap, rng); });
+      return prod;
+    }
     return 0;
   }
 
@@ -68,12 +80,20 @@
       payoffParamKeys(spec.successSpec, keys);
       payoffParamKeys(spec.failureSpec, keys);
     }
+    if (spec.kind === 'sum') (spec.terms || []).forEach(function(term) { payoffParamKeys(term.spec, keys); });
+    if (spec.kind === 'product') (spec.specs || []).forEach(function(inner) { payoffParamKeys(inner, keys); });
     return keys;
   }
+
+  // Provenance vocabulary. v1 cases use human/ai-draft/data; v2 cases add the
+  // finer-grained set so illustrative placeholders can never masquerade as facts.
+  var VALID_SOURCES = ['human', 'ai-draft', 'data', 'illustrative', 'ceo-estimate', 'validated'];
 
   function validateDecision(decision) {
     var issues = [];
     var paramMap = buildParamMap(decision);
+    var gateIds = {};
+    (decision.hardGates || []).forEach(function(gate) { gateIds[gate.id] = true; });
     if (!decision.options || !decision.options.length) issues.push('Decision has no options.');
     (decision.options || []).forEach(function(option) {
       payoffParamKeys(option.payoff).forEach(function(key) {
@@ -86,8 +106,29 @@
         if (param.kind === 'probability' && (Number(param.value) < 0 || Number(param.value) > 100)) {
           issues.push('Parameter "' + param.label + '" must be a 0-100 probability.');
         }
+        if (VALID_SOURCES.indexOf(param.source) === -1) {
+          issues.push('Parameter "' + param.label + '" has unknown source "' + param.source + '".');
+        }
+        if (!param.note || !String(param.note).trim()) {
+          issues.push('Parameter "' + param.label + '" is missing its "why this number" note.');
+        }
+      });
+      (option.hardGateConflicts || []).forEach(function(gateId) {
+        if (!gateIds[gateId]) issues.push('Option "' + option.name + '" references unknown hard gate "' + gateId + '".');
       });
     });
+    if ((decision.schemaVersion || 1) >= 2) {
+      if (!decision.hardGates || !decision.hardGates.length) issues.push('Schema v2 decisions must declare hardGates.');
+      if (!decision.evidenceGates || !decision.evidenceGates.length) issues.push('Schema v2 decisions must declare evidenceGates.');
+      (decision.evidenceGates || []).forEach(function(gate) {
+        if (!gate.dueBy || !gate.cadence) issues.push('Evidence gate "' + (gate.id || gate.statement) + '" needs dueBy and cadence.');
+      });
+      (decision.options || []).forEach(function(option) {
+        ['strategicFit', 'reversibility', 'killCriteria'].forEach(function(field) {
+          if (!option[field]) issues.push('Option "' + option.name + '" is missing ' + field + ' (required in schema v2).');
+        });
+      });
+    }
     return issues;
   }
 
@@ -200,10 +241,29 @@
     return count;
   }
 
+  function provenanceSummary(decision) {
+    var counts = {};
+    (decision.options || []).forEach(function(option) {
+      (option.parameters || []).forEach(function(param) {
+        counts[param.source] = (counts[param.source] || 0) + 1;
+      });
+    });
+    return counts;
+  }
+
+  // Options that pass every hard gate as scoped. An option carrying
+  // hardGateConflicts is inadmissible no matter what its EV says.
+  function admissibleResults(decision, results) {
+    return results.filter(function(r) { return !(r.option.hardGateConflicts || []).length; });
+  }
+
   function generateMemo(decision, comparison, swings, swingsOptionId) {
     var results = comparison.results;
     var top = results[0];
-    var second = results[1];
+    var governed = !!(decision.hardGates && decision.hardGates.length);
+    var admissible = admissibleResults(decision, results);
+    var rec = governed ? admissible[0] : top;
+    var second = results.filter(function(r) { return r !== rec; })[0];
     var swingsOption = decision.options.find(function(o) { return o.id === swingsOptionId; }) || top.option;
     var lines = [];
     lines.push('# Decision memo — ' + decision.title);
@@ -212,12 +272,26 @@
     lines.push('');
 
     var caveat = '';
-    if (second && top.p10 < second.p10) {
-      caveat = ' Note: its downside (P10 ' + fmt(decision, top.p10) + ') is worse than ' + second.option.name + "'s (P10 " + fmt(decision, second.p10) + ') — the extra expected value is paid for with risk.';
+    if (rec && second && rec.p10 < second.p10) {
+      caveat = ' Note: its downside (P10 ' + fmt(decision, rec.p10) + ') is worse than ' + second.option.name + "'s (P10 " + fmt(decision, second.p10) + ') — the extra expected value is paid for with risk.';
     }
-    lines.push('**Recommendation:** ' + top.option.name + ' — highest expected value at ' + fmt(decision, top.mean) + '.' + caveat);
+    if (!governed) {
+      lines.push('**Recommendation:** ' + top.option.name + ' — highest expected value at ' + fmt(decision, top.mean) + '.' + caveat);
+    } else {
+      var topBlockers = top.option.hardGateConflicts || [];
+      lines.push('**Modeled economic leader (model output, not a decision):** ' + top.option.name + ' at ' + fmt(decision, top.mean) +
+        (topBlockers.length ? ' — BLOCKED by hard gate(s) ' + topBlockers.join(', ') + '; cannot be recommended as scoped.' : '.'));
+      lines.push('');
+      if (rec) {
+        lines.push('**Provisional recommendation (subject to gates):** ' + rec.option.name + ' — highest-EV option that passes every hard gate, at ' + fmt(decision, rec.mean) + '.' + caveat);
+      } else {
+        lines.push('**Provisional recommendation:** none — no option passes the hard gates as scoped.');
+      }
+      lines.push('');
+      lines.push('_Expected value does not approve an option. The hard gates below bind regardless of EV; evidence gates and kill criteria govern whether and when the recommendation proceeds._');
+    }
     lines.push('');
-    lines.push('## The options compared');
+    lines.push(governed ? '## Economic model results (illustrative)' : '## The options compared');
     lines.push('');
     lines.push('| Option | Type | EV | P10 | P90 | P(beats sure thing) |');
     lines.push('|---|---|---|---|---|---|');
@@ -226,17 +300,46 @@
     });
     lines.push('');
 
+    var why = rec || top;
     lines.push('## Why');
     lines.push('');
     if (second) {
-      lines.push('- ' + top.option.name + ' leads ' + second.option.name + ' by ' + fmt(decision, top.mean - second.mean) + ' in expected value.');
+      lines.push('- ' + why.option.name + ' leads ' + second.option.name + ' by ' + fmt(decision, why.mean - second.mean) + ' in expected value.');
     }
-    if (top.optionPremium != null && comparison.baselineOptionId && top.optionId !== comparison.baselineOptionId) {
-      lines.push('- Its option premium over the best sure thing is ' + fmt(decision, top.optionPremium) + ' — that is what keeping the choice open is worth before commitment.');
-    } else if (top.optionId === comparison.baselineOptionId) {
+    if (why.optionPremium != null && comparison.baselineOptionId && why.optionId !== comparison.baselineOptionId) {
+      lines.push('- Its option premium over the best sure thing is ' + fmt(decision, why.optionPremium) + ' — that is what keeping the choice open is worth before commitment.');
+    } else if (why.optionId === comparison.baselineOptionId) {
       lines.push('- The sure thing wins: no contingent option generates enough upside to justify its downside under the current assumptions.');
     }
     lines.push('');
+
+    if (governed) {
+      lines.push('## Non-financial constraints (binding — cannot be optimized away)');
+      lines.push('');
+      decision.hardGates.forEach(function(gate) {
+        lines.push('- **[' + gate.id + ']** ' + gate.statement + (gate.rationale ? ' _(' + gate.rationale + ')_' : ''));
+      });
+      lines.push('');
+      lines.push('### Strategic assessment per option');
+      lines.push('');
+      results.forEach(function(r) {
+        var blockers = r.option.hardGateConflicts || [];
+        lines.push('- **' + r.option.name + '** — ' + (blockers.length ? '⛔ blocked by ' + blockers.join(', ') + ' as scoped' : 'passes all hard gates') + '.');
+        if (r.option.strategicFit) lines.push('  - Strategic fit: ' + r.option.strategicFit);
+        if (r.option.reversibility) lines.push('  - Reversibility: ' + r.option.reversibility);
+        if (r.option.nextGate) lines.push('  - Next gate: ' + r.option.nextGate);
+        if (r.option.killCriteria) lines.push('  - Kill criteria: ' + r.option.killCriteria);
+      });
+      lines.push('');
+      if (decision.evidenceGates && decision.evidenceGates.length) {
+        lines.push('## Evidence gates & review cadence');
+        lines.push('');
+        decision.evidenceGates.forEach(function(gate) {
+          lines.push('- ' + gate.statement + ' — due ' + gate.dueBy + '; ' + gate.cadence + '.');
+        });
+        lines.push('');
+      }
+    }
 
     if (swings && swings.length) {
       lines.push('## What would change the answer');
@@ -247,7 +350,7 @@
       lines.push('');
     }
 
-    if (top.option.nextGate || top.option.killCriteria) {
+    if (!governed && (top.option.nextGate || top.option.killCriteria)) {
       lines.push('## Decision discipline');
       lines.push('');
       if (top.option.nextGate) lines.push('- **Next gate:** ' + top.option.nextGate);
@@ -268,10 +371,20 @@
       });
     });
     lines.push('');
-    var drafts = countUnreviewedDrafts(decision);
-    lines.push(drafts > 0
-      ? '> ⚠ ' + drafts + ' assumption' + (drafts === 1 ? ' is an unreviewed AI draft' : 's are unreviewed AI drafts') + '. Review and edit them (they flip to "human") before acting on this memo.'
-      : '> All assumptions are human-reviewed or data-sourced.');
+    if (governed) {
+      var counts = provenanceSummary(decision);
+      var parts = Object.keys(counts).map(function(key) { return counts[key] + ' ' + key; });
+      lines.push('> Provenance mix: ' + parts.join(' · ') + '.');
+      var placeholders = (counts['illustrative'] || 0) + (counts['ai-draft'] || 0);
+      lines.push(placeholders > 0
+        ? '> ⚠ ' + placeholders + ' assumption' + (placeholders === 1 ? ' is an illustrative/unreviewed placeholder' : 's are illustrative/unreviewed placeholders') + ' — not sourced facts. Do not treat model output as validated economics until they are reviewed (edits become "ceo-estimate") or externally validated.'
+        : '> All assumptions are CEO estimates, sourced facts, or externally validated values.');
+    } else {
+      var drafts = countUnreviewedDrafts(decision);
+      lines.push(drafts > 0
+        ? '> ⚠ ' + drafts + ' assumption' + (drafts === 1 ? ' is an unreviewed AI draft' : 's are unreviewed AI drafts') + '. Review and edit them (they flip to "human") before acting on this memo.'
+        : '> All assumptions are human-reviewed or data-sourced.');
+    }
     return lines.join('\n');
   }
 
@@ -340,6 +453,8 @@
     buildDraftingPrompt: buildDraftingPrompt,
     applyDraftedAssumptions: applyDraftedAssumptions,
     countUnreviewedDrafts: countUnreviewedDrafts,
+    provenanceSummary: provenanceSummary,
+    admissibleResults: admissibleResults,
     fmt: fmt
   };
 })();

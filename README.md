@@ -18,6 +18,17 @@ A single-page, interactive web application for strategic decision-making around 
 
 **Live site:** [ahelferthaus.github.io/RealOptions](https://ahelferthaus.github.io/RealOptions/)
 
+## Strategy Lab
+
+The repository also includes a zero-backend decision lab at `lab/index.html`. It supports multiple, versioned cases, keeps browser drafts isolated by case, records assumption provenance, and separates modeled economics from binding governance gates.
+
+- Case 001 preserves the original JHG example.
+- Case 002 evaluates DAM's manager-first versus infrastructure-first sequencing using explicitly illustrative inputs.
+- Run the regression checks with `node lab/tests/run-tests.js`.
+- Read the durable Case 002 result in `docs/DAM_CASE_002_DECISION_MEMO.md`.
+
+Case 002 is decision support, not validated economics. Its legal, compliance, administrator, provider, and security gates cannot be overridden by expected value.
+
 ## Analytical Tabs
 
 The application is organized into **10 tabs**, each addressing a different dimension of the M&A situation:

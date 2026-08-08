@@ -44,6 +44,14 @@
   .badge.ai-draft { background: #fdf3e3; color: var(--warn); }
   .badge.human { background: #e6f4ec; color: var(--good); }
   .badge.data { background: var(--accent-soft); color: var(--accent); }
+  .badge.illustrative { background: #fdf3e3; color: var(--warn); }
+  .badge.ceo-estimate { background: #e6f4ec; color: var(--good); }
+  .badge.validated { background: var(--accent-soft); color: var(--accent); }
+  .gate.blocked { color: var(--bad); font-weight: 600; }
+  .gates { border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; background: var(--paper); padding: 12px 16px; margin-top: 14px; font-size: 0.85rem; }
+  .gates h4 { margin: 8px 0 4px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .gates ul { margin: 4px 0; padding-left: 20px; }
+  .gates li { margin: 3px 0; }
   .note-input { width: 100%; min-width: 220px; font-size: 0.82rem; color: var(--muted); border-color: transparent; background: transparent; }
   .note-input:hover, .note-input:focus { border-color: var(--line); background: #fff; }
   .btn { font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 7px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
@@ -74,19 +82,21 @@
     <h1 id="decisionTitle"></h1>
     <p class="context" id="decisionContext"></p>
     <div class="meta-row">
+      <div><label for="casePicker">Case</label><select id="casePicker"></select></div>
       <div><label>Decider</label><span id="decisionDecider"></span></div>
       <div><label>As of</label><span id="decisionAsOf"></span></div>
       <div><label>Unit</label><span id="decisionUnit"></span></div>
       <div><label for="horizonInput">Horizon (years)</label><input id="horizonInput" type="number" step="0.25" min="0"></div>
       <div><label for="discountInput">Discount rate (annual)</label><input id="discountInput" type="number" step="0.005" min="0" max="1"></div>
     </div>
-    <p class="hint">Case Study 001 (Janus Henderson) is preloaded. The full original analysis lives in the <a href="../index.html">10-tab case study app</a>.</p>
+    <p class="hint">Pick a case above — edits persist per case. Case 001's full original analysis lives in the <a href="../index.html">10-tab case study app</a>.</p>
   </div>
 
   <!-- Step 2: options -->
   <div class="step">
     <h2>Step 2 · The options</h2>
     <div class="options-row" id="optionsRow"></div>
+    <div class="gates" id="governanceBox" hidden></div>
   </div>
 
   <!-- Step 3: assumptions -->
@@ -130,30 +140,47 @@
 
 <script src="decisionModel.js"></script>
 <script src="cases/case001-jhg.js"></script>
+<script src="cases/case002-dam.js"></script>
 <script>
 (function() {
   'use strict';
-  var STORAGE_KEY = 'realOptionsStrategyLabV1';
-  var CASE_ID = 'case001-jhg';
-  var decision = loadDecision();
+  // Persisted state is namespaced by case id and schema version, so cases never
+  // overwrite each other and a schema bump invalidates stale saved state.
+  var STORAGE_PREFIX = 'realOptionsStrategyLab';
+  var LEGACY_KEY = 'realOptionsStrategyLabV1'; // pre-registry key (Case 001 only)
+  var ACTIVE_KEY = STORAGE_PREFIX + ':activeCase';
+  var activeCaseId = localStorage.getItem(ACTIVE_KEY);
+  if (!activeCaseId || !window.DecisionLabCases[activeCaseId]) activeCaseId = 'case001-jhg';
+  var decision = loadDecision(activeCaseId);
 
-  function caseDefaults() {
-    return JSON.parse(JSON.stringify(window.DecisionLabCases[CASE_ID]));
+  function schemaVersionOf(id) {
+    return (window.DecisionLabCases[id] && window.DecisionLabCases[id].schemaVersion) || 1;
   }
 
-  function loadDecision() {
+  function storageKey(id) {
+    return STORAGE_PREFIX + ':' + id + ':v' + schemaVersionOf(id);
+  }
+
+  function caseDefaults(id) {
+    return JSON.parse(JSON.stringify(window.DecisionLabCases[id]));
+  }
+
+  function loadDecision(id) {
     try {
-      var raw = localStorage.getItem(STORAGE_KEY);
+      var raw = localStorage.getItem(storageKey(id));
+      if (!raw && id === 'case001-jhg') raw = localStorage.getItem(LEGACY_KEY); // migrate pre-registry state
       if (raw) {
         var saved = JSON.parse(raw);
-        if (saved && saved.id === CASE_ID && !window.DecisionLab.validateDecision(saved).length) return saved;
+        if (saved && saved.id === id && (saved.schemaVersion || 1) === schemaVersionOf(id) &&
+            !window.DecisionLab.validateDecision(saved).length) return saved;
       }
     } catch (err) { /* fall through to defaults */ }
-    return caseDefaults();
+    return caseDefaults(id);
   }
 
   function save() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(decision));
+    localStorage.setItem(storageKey(decision.id), JSON.stringify(decision));
+    localStorage.setItem(ACTIVE_KEY, decision.id);
   }
 
   function esc(value) {
@@ -174,7 +201,23 @@
   }
 
   // ---- Step 1 ----
+  function renderCasePicker() {
+    var picker = document.getElementById('casePicker');
+    picker.innerHTML = Object.keys(window.DecisionLabCases).map(function(id) {
+      var caseDef = window.DecisionLabCases[id];
+      return '<option value="' + esc(id) + '"' + (id === decision.id ? ' selected' : '') + '>' +
+        esc(caseDef.shortName || caseDef.title) + '</option>';
+    }).join('');
+  }
+  document.getElementById('casePicker').addEventListener('change', function() {
+    decision = loadDecision(this.value);
+    localStorage.setItem(ACTIVE_KEY, decision.id);
+    invalidateResults();
+    renderHeader(); renderOptions(); renderAssumptions();
+  });
+
   function renderHeader() {
+    renderCasePicker();
     document.getElementById('decisionTitle').textContent = decision.title;
     document.getElementById('decisionContext').textContent = decision.context;
     document.getElementById('decisionDecider').textContent = decision.decider;
@@ -193,14 +236,34 @@
   // ---- Step 2 ----
   function renderOptions() {
     document.getElementById('optionsRow').innerHTML = decision.options.map(function(option) {
+      var blockers = option.hardGateConflicts || [];
       return '<div class="option-card">' +
         '<span class="chip">' + esc(option.optionType) + '</span>' +
         '<h3>' + esc(option.name) + '</h3>' +
         '<p>' + esc(option.summary) + '</p>' +
+        (blockers.length ? '<p class="gate blocked">⛔ Blocked by hard gate as scoped: ' + esc(blockers.join(', ')) + '</p>' : '') +
+        (option.strategicFit ? '<p class="gate"><strong>Strategic fit:</strong> ' + esc(option.strategicFit) + '</p>' : '') +
+        (option.reversibility ? '<p class="gate"><strong>Reversibility:</strong> ' + esc(option.reversibility) + '</p>' : '') +
         (option.nextGate ? '<p class="gate"><strong>Next gate:</strong> ' + esc(option.nextGate) + '</p>' : '') +
         (option.killCriteria ? '<p class="gate"><strong>Kill criteria:</strong> ' + esc(option.killCriteria) + '</p>' : '') +
       '</div>';
     }).join('');
+    renderGovernance();
+  }
+
+  function renderGovernance() {
+    var box = document.getElementById('governanceBox');
+    if (!decision.hardGates || !decision.hardGates.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML =
+      '<h4>Hard gates — non-negotiable, cannot be optimized away</h4><ul>' +
+      decision.hardGates.map(function(gate) { return '<li>' + esc(gate.statement) + '</li>'; }).join('') + '</ul>' +
+      ((decision.evidenceGates && decision.evidenceGates.length)
+        ? '<h4>Evidence gates &amp; review cadence</h4><ul>' +
+          decision.evidenceGates.map(function(gate) {
+            return '<li>' + esc(gate.statement) + ' <em>(due ' + esc(gate.dueBy) + '; ' + esc(gate.cadence) + ')</em></li>';
+          }).join('') + '</ul>'
+        : '');
   }
 
   // ---- Step 3 ----
@@ -238,7 +301,9 @@
           param.note = this.value;
         } else {
           param[this.dataset.field] = Number(this.value);
-          param.source = 'human'; // a touched number is an owned number
+          // A touched number is an owned number: v1 cases flip to 'human',
+          // v2 cases to 'ceo-estimate' (the decider now stands behind it).
+          param.source = (decision.schemaVersion || 1) >= 2 ? 'ceo-estimate' : 'human';
         }
         save();
         invalidateResults();
@@ -248,8 +313,18 @@
   }
 
   function renderDraftCount() {
-    var drafts = window.DecisionLab.countUnreviewedDrafts(decision);
     var el = document.getElementById('draftCount');
+    if ((decision.schemaVersion || 1) >= 2) {
+      var counts = window.DecisionLab.provenanceSummary(decision);
+      var mix = Object.keys(counts).map(function(key) { return counts[key] + ' ' + key; }).join(' · ');
+      var placeholders = (counts['illustrative'] || 0) + (counts['ai-draft'] || 0);
+      el.className = 'draft-count' + (placeholders ? '' : ' clear');
+      el.textContent = placeholders
+        ? '⚠ ' + placeholders + ' assumption' + (placeholders === 1 ? ' is an' : 's are') + ' illustrative/unreviewed placeholder' + (placeholders === 1 ? '' : 's') + ' — not sourced facts. (' + mix + ')'
+        : '✓ Every assumption is a CEO estimate, sourced fact, or externally validated value. (' + mix + ')';
+      return;
+    }
+    var drafts = window.DecisionLab.countUnreviewedDrafts(decision);
     el.className = 'draft-count' + (drafts ? '' : ' clear');
     el.textContent = drafts
       ? '⚠ ' + drafts + ' assumption' + (drafts === 1 ? '' : 's') + ' still ' + (drafts === 1 ? 'is' : 'are') + ' unreviewed AI drafts.'
@@ -280,7 +355,7 @@
   });
 
   document.getElementById('resetBtn').addEventListener('click', function() {
-    decision = caseDefaults();
+    decision = caseDefaults(decision.id);
     save(); invalidateResults();
     renderHeader(); renderOptions(); renderAssumptions();
     flash('assumpFlash', 'Reset to case defaults.');
