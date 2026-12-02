@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#13283b">
 <title>RealOptions Strategy Lab</title>
 <link rel="stylesheet" href="../product-shell.css">
 <style>
@@ -31,10 +32,15 @@
   .meta-row label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
   .meta-row input { width: 110px; }
   input, textarea, select { font: inherit; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
-  input:focus, textarea:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
   .options-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
   .option-card { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--paper); }
-  .option-card h3 { margin: 0 0 6px; font-size: 1rem; }
+  .option-card-header { display: grid; grid-template-columns: 1fr 132px; gap: 10px; }
+  .option-field { display: grid; gap: 4px; margin-top: 10px; }
+  .option-field label { font-size: 0.72rem; font-weight: 600; color: var(--muted); }
+  .option-field input, .option-field textarea, .option-field select { width: 100%; }
+  .option-field textarea { min-height: 64px; resize: vertical; }
+  .option-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
   .chip { display: inline-block; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 8px; }
   .option-card p { margin: 6px 0; font-size: 0.88rem; color: var(--muted); }
   .option-card .gate { font-size: 0.8rem; }
@@ -77,29 +83,30 @@
 </style>
 </head>
 <body>
+<a class="ro-skip" href="#main">Skip to decision workbench</a>
 <div class="ro-shell">
 <aside class="ro-sidebar" aria-label="Product navigation">
   <a class="ro-brand" href="../index.html"><span class="ro-brand-mark">RO</span><strong>RealOptions</strong><span>Strategy Lab</span></a>
   <div class="ro-nav-label">Workspace</div>
   <nav class="ro-nav">
-    <a href="../index.html"><span class="ro-nav-icon">⌂</span>Overview</a>
-    <a href="portfolio.html"><span class="ro-nav-icon">▦</span>Strategy portfolio</a>
-    <a class="active" href="index.html"><span class="ro-nav-icon">◇</span>Decision workbench</a>
-    <a href="index.html?case=case000-starter"><span class="ro-nav-icon">＋</span>New analysis</a>
+    <a href="../index.html"><span class="ro-nav-icon" aria-hidden="true">⌂</span>Overview</a>
+    <a href="portfolio.html"><span class="ro-nav-icon" aria-hidden="true">▦</span>Strategy Portfolio</a>
+    <a class="active" href="index.html"><span class="ro-nav-icon" aria-hidden="true">◇</span>Decision Workbench</a>
+    <a href="templates.html"><span class="ro-nav-icon" aria-hidden="true">＋</span>Decision Templates</a>
   </nav>
   <div class="ro-nav-label">Case studies</div>
   <nav class="ro-nav">
-    <a href="../cases/janus-henderson/index.html"><span class="ro-nav-icon">JH</span>Janus Henderson</a>
-    <a href="index.html?case=case002-dam"><span class="ro-nav-icon">DA</span>Digital asset manager</a>
+    <a href="../cases/janus-henderson/index.html"><span class="ro-nav-icon" aria-hidden="true">JH</span>Janus Henderson</a>
+    <a href="index.html?case=case002-dam"><span class="ro-nav-icon" aria-hidden="true">DA</span>Digital Asset Manager</a>
   </nav>
   <p class="ro-sidebar-note">Edit a worked case or start from the generic staged-investment template.</p>
 </aside>
-<main class="ro-main">
+<main class="ro-main" id="main">
 <div class="wrap">
 
   <!-- Step 1: decision header -->
   <div class="step" id="decisionHeader">
-    <h2>Step 1 · The decision</h2>
+    <h2>Step 1 · Frame the Decision</h2>
     <label for="decisionTitle" class="hint">Decision question</label>
     <input class="title-input" id="decisionTitle" aria-label="Decision question">
     <label for="decisionContext" class="hint">Context</label>
@@ -112,19 +119,21 @@
       <div><label for="horizonInput">Horizon (years)</label><input id="horizonInput" type="number" step="0.25" min="0"></div>
       <div><label for="discountInput">Discount rate (annual)</label><input id="discountInput" type="number" step="0.005" min="0" max="1"></div>
     </div>
-    <p class="hint">Pick a worked case or the generic starter above — edits persist per case. The full <a href="../cases/janus-henderson/index.html">Janus Henderson case study</a> remains available from the sidebar. For multi-project capital and timing decisions, open the <a href="portfolio.html">Strategy portfolio</a>.</p>
+    <p class="hint">Start from a reusable template or inspect a worked case. Edits persist separately for each selection. The full <a href="../cases/janus-henderson/index.html">Janus Henderson case study</a> remains available from the sidebar. For multi-project capital and timing decisions, open the <a href="portfolio.html">Strategy Portfolio</a>.</p>
   </div>
 
   <!-- Step 2: options -->
   <div class="step">
-    <h2>Step 2 · The options</h2>
+    <h2>Step 2 · Shape the Options</h2>
+    <p class="hint">Rename and reframe these paths for the actual decision. Keep at least one <strong>commit now</strong> option as the comparison baseline.</p>
     <div class="options-row" id="optionsRow"></div>
+    <div class="btn-row"><button class="btn" id="addOptionBtn" type="button">Add another option</button><span class="flash" id="optionFlash" aria-live="polite"></span></div>
     <div class="gates" id="governanceBox" hidden></div>
   </div>
 
   <!-- Step 3: assumptions -->
   <div class="step">
-    <h2>Step 3 · Assumptions</h2>
+    <h2>Step 3 · Set the Assumptions</h2>
     <p class="hint">Every number is yours to own. Editing an <strong>AI draft</strong> marks it <strong>human</strong>. Ranges are low / base / high; probabilities are 0–100%.</p>
     <table>
       <thead><tr><th style="width:26%">Parameter</th><th style="width:24%">Value</th><th style="width:10%">Source</th><th>Why this number</th></tr></thead>
@@ -136,18 +145,18 @@
       <button class="btn" id="importDraftBtn">Import drafted assumptions</button>
       <button class="btn" id="exportDecisionBtn">Export decision JSON</button>
       <button class="btn" id="resetBtn">Reset to case defaults</button>
-      <span class="flash" id="assumpFlash"></span>
+      <span class="flash" id="assumpFlash" aria-live="polite"></span>
     </div>
     <textarea class="io" id="ioBox" placeholder="Paste drafted-assumption JSON here, then click Import. Export also writes here." hidden></textarea>
   </div>
 
   <!-- Step 4: results & memo -->
   <div class="step">
-    <h2>Step 4 · Compare &amp; decide</h2>
+    <h2>Step 4 · Compare &amp; Create a Brief</h2>
     <div class="btn-row">
       <button class="btn primary" id="runBtn">Run comparison (10,000 simulations)</button>
       <button class="btn" id="copyMemoBtn" hidden>Copy memo</button>
-      <span class="flash" id="runFlash"></span>
+      <span class="flash" id="runFlash" aria-live="polite"></span>
     </div>
     <div id="resultsArea" hidden>
       <table style="margin-top:16px">
@@ -165,6 +174,9 @@
 
 <script src="decisionModel.js"></script>
 <script src="cases/case000-starter.js"></script>
+<script src="cases/template-partnership-jv.js"></script>
+<script src="cases/template-restructuring.js"></script>
+<script src="cases/template-build-buy-partner.js"></script>
 <script src="cases/case001-jhg.js"></script>
 <script src="cases/case002-dam.js"></script>
 <script>
@@ -233,15 +245,23 @@
   // ---- Step 1 ----
   function renderCasePicker() {
     var picker = document.getElementById('casePicker');
-    picker.innerHTML = Object.keys(window.DecisionLabCases).map(function(id) {
-      var caseDef = window.DecisionLabCases[id];
-      return '<option value="' + esc(id) + '"' + (id === decision.id ? ' selected' : '') + '>' +
-        esc(caseDef.shortName || caseDef.title) + '</option>';
-    }).join('');
+    function optionsFor(ids) {
+      return ids.map(function(id) {
+        var caseDef = window.DecisionLabCases[id];
+        return '<option value="' + esc(id) + '"' + (id === decision.id ? ' selected' : '') + '>' +
+          esc(caseDef.shortName || caseDef.title) + '</option>';
+      }).join('');
+    }
+    var ids = Object.keys(window.DecisionLabCases);
+    var templates = ids.filter(function(id) { return window.DecisionLabCases[id].kind === 'template'; });
+    var cases = ids.filter(function(id) { return window.DecisionLabCases[id].kind !== 'template'; });
+    picker.innerHTML = '<optgroup label="Decision templates">' + optionsFor(templates) + '</optgroup>' +
+      '<optgroup label="Case studies">' + optionsFor(cases) + '</optgroup>';
   }
   document.getElementById('casePicker').addEventListener('change', function() {
     decision = loadDecision(this.value);
     localStorage.setItem(ACTIVE_KEY, decision.id);
+    window.history.replaceState(null, '', 'index.html?case=' + encodeURIComponent(decision.id));
     invalidateResults();
     renderHeader(); renderOptions(); renderAssumptions();
   });
@@ -277,19 +297,76 @@
   function renderOptions() {
     document.getElementById('optionsRow').innerHTML = decision.options.map(function(option) {
       var blockers = option.hardGateConflicts || [];
-      return '<div class="option-card">' +
-        '<span class="chip">' + esc(option.optionType) + '</span>' +
-        '<h3>' + esc(option.name) + '</h3>' +
-        '<p>' + esc(option.summary) + '</p>' +
+      var types = ['commit-now', 'stage', 'defer', 'expand', 'switch', 'abandon', 'contract'];
+      var typeOptions = types.map(function(type) {
+        return '<option value="' + type + '"' + (type === option.optionType ? ' selected' : '') + '>' + type + '</option>';
+      }).join('');
+      return '<div class="option-card" data-option-id="' + esc(option.id) + '">' +
+        '<div class="option-card-header">' +
+          '<div class="option-field"><label>Option name<input data-option-field="name" value="' + esc(option.name) + '"></label></div>' +
+          '<div class="option-field"><label>Option type<select data-option-field="optionType">' + typeOptions + '</select></label></div>' +
+        '</div>' +
+        '<div class="option-field"><label>Strategic path<textarea data-option-field="summary">' + esc(option.summary) + '</textarea></label></div>' +
         (blockers.length ? '<p class="gate blocked">⛔ Blocked by hard gate as scoped: ' + esc(blockers.join(', ')) + '</p>' : '') +
         (option.strategicFit ? '<p class="gate"><strong>Strategic fit:</strong> ' + esc(option.strategicFit) + '</p>' : '') +
         (option.reversibility ? '<p class="gate"><strong>Reversibility:</strong> ' + esc(option.reversibility) + '</p>' : '') +
-        (option.nextGate ? '<p class="gate"><strong>Next gate:</strong> ' + esc(option.nextGate) + '</p>' : '') +
-        (option.killCriteria ? '<p class="gate"><strong>Kill criteria:</strong> ' + esc(option.killCriteria) + '</p>' : '') +
+        '<div class="option-field"><label>Next decision gate<textarea data-option-field="nextGate">' + esc(option.nextGate || '') + '</textarea></label></div>' +
+        '<div class="option-field"><label>Stop / kill criteria<textarea data-option-field="killCriteria">' + esc(option.killCriteria || '') + '</textarea></label></div>' +
+        '<div class="option-actions"><button class="btn" type="button" data-remove-option="' + esc(option.id) + '">Remove option</button></div>' +
       '</div>';
     }).join('');
     renderGovernance();
   }
+
+  document.getElementById('optionsRow').addEventListener('change', function(event) {
+    var field = event.target.dataset.optionField;
+    if (!field) return;
+    var card = event.target.closest('[data-option-id]');
+    var option = decision.options.find(function(item) { return item.id === card.dataset.optionId; });
+    if (!option) return;
+    option[field] = event.target.value.trim();
+    save(); invalidateResults();
+    if (field === 'name') renderAssumptions();
+  });
+
+  document.getElementById('optionsRow').addEventListener('click', function(event) {
+    var optionId = event.target.dataset.removeOption;
+    if (!optionId) return;
+    if (decision.options.length <= 2) {
+      flash('optionFlash', 'Keep at least two options to make a meaningful comparison.');
+      return;
+    }
+    var option = decision.options.find(function(item) { return item.id === optionId; });
+    if (!option || !window.confirm('Remove “' + option.name + '” and its assumptions?')) return;
+    decision.options = decision.options.filter(function(item) { return item.id !== optionId; });
+    save(); invalidateResults(); renderOptions(); renderAssumptions();
+  });
+
+  document.getElementById('addOptionBtn').addEventListener('click', function() {
+    var stamp = Date.now();
+    var optionId = 'custom-option-' + stamp;
+    var paramKey = optionId + '-value';
+    decision.options.push({
+      id: optionId,
+      name: 'Additional option',
+      optionType: 'stage',
+      summary: 'Describe the strategic path and what makes it distinct.',
+      nextGate: 'Define the next evidence gate.',
+      killCriteria: 'Define the conditions that would stop this path.',
+      parameters: [{
+        key: paramKey, label: 'Risk-adjusted contribution', kind: 'range',
+        low: -5, base: 5, high: 20,
+        source: (decision.schemaVersion || 1) >= 2 ? 'illustrative' : 'ai-draft',
+        note: 'Replace this starter range with decision-specific economics.'
+      }],
+      payoff: { kind: 'range', rangeParam: paramKey }
+    });
+    if ((decision.schemaVersion || 1) >= 2) {
+      decision.options[decision.options.length - 1].strategicFit = 'Describe how this path supports the strategic objective.';
+      decision.options[decision.options.length - 1].reversibility = 'Describe what can be unwound, retained, or repurposed.';
+    }
+    save(); invalidateResults(); renderOptions(); renderAssumptions();
+  });
 
   function renderGovernance() {
     var box = document.getElementById('governanceBox');
@@ -395,6 +472,7 @@
   });
 
   document.getElementById('resetBtn').addEventListener('click', function() {
+    if (!window.confirm('Reset this analysis and discard its saved edits?')) return;
     decision = caseDefaults(decision.id);
     save(); invalidateResults();
     renderHeader(); renderOptions(); renderAssumptions();
@@ -406,6 +484,10 @@
   document.getElementById('runBtn').addEventListener('click', function() {
     var issues = window.DecisionLab.validateDecision(decision);
     if (issues.length) { flash('runFlash', issues[0]); return; }
+    if (!decision.options.some(function(option) { return option.optionType === 'commit-now'; })) {
+      flash('runFlash', 'Set at least one option to “commit-now” as the comparison baseline.');
+      return;
+    }
     var comparison = window.DecisionLab.compareOptions(decision, 10000);
     // Sensitivity of the winner; if the winner is a sure thing with nothing to
     // vary, show what would have to be true for the runner-up to overtake it.

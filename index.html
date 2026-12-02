@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102a43">
   <meta name="description" content="A strategy decision workspace for staging investments, valuing uncertainty, and governing the next capital commitment.">
   <title>RealOptions Strategy Lab</title>
   <link rel="stylesheet" href="product-shell.css">
@@ -46,25 +47,26 @@
   </style>
 </head>
 <body>
+<a class="ro-skip" href="#main">Skip to Content</a>
 <div class="ro-shell">
   <aside class="ro-sidebar" aria-label="Product navigation">
     <a class="ro-brand" href="index.html"><span class="ro-brand-mark">RO</span><strong>RealOptions</strong><span>Strategy Lab</span></a>
     <div class="ro-nav-label">Workspace</div>
     <nav class="ro-nav">
-      <a class="active" href="index.html"><span class="ro-nav-icon">⌂</span>Overview</a>
-      <a href="lab/portfolio.html"><span class="ro-nav-icon">▦</span>Strategy portfolio</a>
-      <a href="lab/index.html"><span class="ro-nav-icon">◇</span>Decision workbench</a>
-      <a href="lab/index.html?case=case000-starter"><span class="ro-nav-icon">＋</span>New analysis</a>
+      <a class="active" href="index.html"><span class="ro-nav-icon" aria-hidden="true">⌂</span>Overview</a>
+      <a href="lab/portfolio.html"><span class="ro-nav-icon" aria-hidden="true">▦</span>Strategy Portfolio</a>
+      <a href="lab/index.html"><span class="ro-nav-icon" aria-hidden="true">◇</span>Decision Workbench</a>
+      <a href="lab/templates.html"><span class="ro-nav-icon" aria-hidden="true">＋</span>Decision Templates</a>
     </nav>
     <div class="ro-nav-label">Case studies</div>
     <nav class="ro-nav">
-      <a href="cases/janus-henderson/index.html"><span class="ro-nav-icon">JH</span>Janus Henderson</a>
-      <a href="lab/index.html?case=case002-dam"><span class="ro-nav-icon">DA</span>Digital asset manager</a>
+      <a href="cases/janus-henderson/index.html"><span class="ro-nav-icon" aria-hidden="true">JH</span>Janus Henderson</a>
+      <a href="lab/index.html?case=case002-dam"><span class="ro-nav-icon" aria-hidden="true">DA</span>Digital Asset Manager</a>
     </nav>
     <p class="ro-sidebar-note">Decision support for staged commitments. Assumptions remain visible; governance gates remain binding.</p>
   </aside>
 
-  <main class="ro-main">
+  <main class="ro-main" id="main">
     <div class="page">
       <section class="hero">
         <div class="eyebrow">Corporate strategy decision support</div>
@@ -72,7 +74,7 @@
         <p class="lede">Compare strategic options under uncertainty, fund only the next reversible stage, and make every evidence gate, assumption, and stop rule explicit.</p>
         <div class="actions">
           <a class="btn primary" href="lab/portfolio.html">Open strategy portfolio →</a>
-          <a class="btn" href="lab/index.html?case=case000-starter">Start a new analysis</a>
+          <a class="btn" href="lab/templates.html">Choose a Decision Template</a>
         </div>
       </section>
 

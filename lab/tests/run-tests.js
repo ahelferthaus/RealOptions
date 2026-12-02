@@ -9,7 +9,14 @@ const path = require('path');
 const vm = require('vm');
 
 const LAB_DIR = path.join(__dirname, '..');
-const LAB_FILES = ['decisionModel.js', 'portfolioModel.js', 'cases/case000-starter.js', 'cases/case001-jhg.js', 'cases/case002-dam.js'];
+const LAB_FILES = [
+  'decisionModel.js', 'portfolioModel.js',
+  'cases/case000-starter.js',
+  'cases/template-partnership-jv.js',
+  'cases/template-restructuring.js',
+  'cases/template-build-buy-partner.js',
+  'cases/case001-jhg.js', 'cases/case002-dam.js'
+];
 const VALID_SOURCES = ['human', 'ai-draft', 'data', 'illustrative', 'ceo-estimate', 'validated'];
 
 function loadLab() {
@@ -42,15 +49,31 @@ const win = loadLab();
 const Lab = win.DecisionLab;
 const Portfolio = win.PortfolioLab;
 const cases = win.DecisionLabCases;
+const DECISION_IDS = Object.keys(cases);
+const TEMPLATE_IDS = [
+  'case000-starter',
+  'template-partnership-jv',
+  'template-restructuring',
+  'template-build-buy-partner'
+];
 
 // ---- Loading & registry ----
 
-test('scripts load and register starter plus both cases', () => {
+test('scripts load and register four templates plus both cases', () => {
   assert(Lab, 'DecisionLab missing');
   assert(cases['case000-starter'], 'generic starter missing');
   assert(cases['case001-jhg'], 'case001 missing');
   assert(cases['case002-dam'], 'case002 missing');
-  assertEqual(Object.keys(cases).length, 3, 'unexpected case count');
+  for (const id of TEMPLATE_IDS) assert(cases[id], id + ' missing');
+  assertEqual(Object.keys(cases).length, 6, 'unexpected case count');
+});
+
+test('strategy modules are identified as templates with a commit-now baseline', () => {
+  for (const id of TEMPLATE_IDS) {
+    assertEqual(cases[id].kind, 'template', id + ' is not marked as a template');
+    assert(cases[id].category, id + ' is missing a category');
+    assert(cases[id].options.some(option => option.optionType === 'commit-now'), id + ' has no commit-now baseline');
+  }
 });
 
 // ---- Executive portfolio workbench ----
@@ -93,7 +116,7 @@ test('case ids match registry keys and are distinct', () => {
 
 // ---- Schema & case validity ----
 
-for (const id of ['case000-starter', 'case001-jhg', 'case002-dam']) {
+for (const id of DECISION_IDS) {
   test('validateDecision passes for ' + id, () => {
     const issues = Lab.validateDecision(cases[id]);
     assertEqual(issues.length, 0, 'issues: ' + issues.join(' | '));
@@ -189,7 +212,7 @@ test('composite payoff kinds (sum/product) evaluate correctly', () => {
   assertEqual(stats.mean, 3 * 4 - 5, 'sum/product arithmetic wrong');
 });
 
-for (const id of ['case000-starter', 'case001-jhg', 'case002-dam']) {
+for (const id of DECISION_IDS) {
   test('compareOptions runs and returns sane stats for ' + id, () => {
     const decision = cases[id];
     const comparison = Lab.compareOptions(decision, 4000);
@@ -209,7 +232,7 @@ for (const id of ['case000-starter', 'case001-jhg', 'case002-dam']) {
 
 test('seeded engine is deterministic across independent loads', () => {
   const win2 = loadLab();
-  for (const id of ['case000-starter', 'case001-jhg', 'case002-dam']) {
+  for (const id of DECISION_IDS) {
     const a = Lab.compareOptions(cases[id], 4000).results.map(r => r.optionId + ':' + r.mean);
     const b = win2.DecisionLab.compareOptions(win2.DecisionLabCases[id], 4000).results.map(r => r.optionId + ':' + r.mean);
     assertEqual(a.join('|'), b.join('|'), id + ' not reproducible');
@@ -291,6 +314,9 @@ test('case001 memo keeps its v1 shape (no governance sections, drafts warning in
 test('lab/index.html wires the registry, picker, and namespaced storage', () => {
   const html = fs.readFileSync(path.join(LAB_DIR, 'index.html'), 'utf8');
   assert(html.includes('cases/case000-starter.js'), 'generic starter script tag missing');
+  assert(html.includes('cases/template-partnership-jv.js'), 'partnership/JV template script tag missing');
+  assert(html.includes('cases/template-restructuring.js'), 'restructuring template script tag missing');
+  assert(html.includes('cases/template-build-buy-partner.js'), 'build/buy/partner template script tag missing');
   assert(html.includes('cases/case001-jhg.js'), 'case001 script tag missing');
   assert(html.includes('cases/case002-dam.js'), 'case002 script tag missing');
   assert(html.includes('id="casePicker"'), 'case picker missing');
@@ -298,11 +324,23 @@ test('lab/index.html wires the registry, picker, and namespaced storage', () => 
   assert(!html.includes("localStorage.setItem(LEGACY_KEY"), 'must not write the legacy un-namespaced key');
 });
 
+test('template library routes every strategy module into the workbench', () => {
+  const html = fs.readFileSync(path.join(LAB_DIR, 'templates.html'), 'utf8');
+  for (const id of TEMPLATE_IDS) {
+    assert(html.includes('index.html?case=' + id), 'template library missing ' + id);
+  }
+  assert(html.includes('Partnership or Joint Venture'), 'partnership/JV card missing');
+  assert(html.includes('Restructuring'), 'restructuring card missing');
+  assert(html.includes('Build, Buy, Partner, or Wait'), 'capability-sourcing card missing');
+});
+
 test('executive portfolio workbench is linked from both app entry points', () => {
   const labHtml = fs.readFileSync(path.join(LAB_DIR, 'index.html'), 'utf8');
   const rootHtml = fs.readFileSync(path.join(LAB_DIR, '..', 'index.html'), 'utf8');
   assert(labHtml.includes('href="portfolio.html"'), 'Lab does not link the portfolio workbench');
   assert(rootHtml.includes("lab/portfolio.html"), 'Root app does not link the portfolio workbench');
+  assert(labHtml.includes('href="templates.html"'), 'Lab does not link the template library');
+  assert(rootHtml.includes('lab/templates.html'), 'Root app does not link the template library');
 });
 
 test('generic product shell preserves Janus as a case study', () => {

@@ -14,6 +14,27 @@
 }
 
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+button, a, input, select, textarea { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(63, 160, 230, .42);
+  outline-offset: 3px;
+}
+
+.ro-skip {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 100;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ro-navy);
+  font-weight: 700;
+  transform: translateY(-150%);
+  transition: transform .15s ease;
+}
+.ro-skip:focus { transform: translateY(0); }
 
 .ro-shell {
   min-height: 100vh;
@@ -105,4 +126,9 @@
   .ro-nav { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
   .ro-nav a { min-width: max-content; min-height: 36px; padding: 7px 9px; }
   .ro-main { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ro-skip { transition: none; }
 }

@@ -18,7 +18,8 @@ No build process, package manager, or bundler. Open `index.html` directly in a b
 - `product-shell.css` — shared sidebar/navigation system.
 - `lab/portfolio.html` + `lab/portfolioModel.js` — editable head-of-strategy portfolio and next-stage allocation model.
 - `lab/index.html` + `lab/decisionModel.js` — reusable four-step single-decision workbench.
-- `lab/cases/` — registered decision templates and worked cases. `case000-starter.js` is the generic starting point.
+- `lab/templates.html` — template chooser for common strategy-decision patterns.
+- `lab/cases/` — registered decision templates and worked cases. Modules cover generic staged investment, partnerships/JVs, restructuring, and build/buy/partner decisions.
 - `cases/janus-henderson/index.html` — preserved full-depth Janus M&A case, with dependencies rebased to the repository root.
 
 ### Legacy analytical modules
@@ -64,4 +65,4 @@ The root also retains modules from the earlier Janus application and an abandone
 
 ## Verification
 
-Run `node lab/tests/run-tests.js`. The suite validates the starter, both worked cases, portfolio constraints, hard gates, deterministic simulation, memo output, and shell routing.
+Run `node lab/tests/run-tests.js`. The suite validates all four templates, both worked cases, portfolio constraints, hard gates, deterministic simulation, memo output, and shell routing.

@@ -4,7 +4,7 @@
 </p>
 
 <p align="center">
-  <a href="https://ahelferthaus.github.io/RealOptions/">Live App</a> · <a href="https://ahelferthaus.github.io/RealOptions/lab/portfolio.html">Strategy Portfolio</a> · <a href="https://ahelferthaus.github.io/RealOptions/lab/">Decision Workbench</a> · <a href="https://ahelferthaus.github.io/RealOptions/cases/janus-henderson/">Janus Case Study</a>
+  <a href="https://ahelferthaus.github.io/RealOptions/">Live App</a> · <a href="https://ahelferthaus.github.io/RealOptions/lab/templates.html">Decision Templates</a> · <a href="https://ahelferthaus.github.io/RealOptions/lab/portfolio.html">Strategy Portfolio</a> · <a href="https://ahelferthaus.github.io/RealOptions/lab/">Decision Workbench</a> · <a href="https://ahelferthaus.github.io/RealOptions/cases/janus-henderson/">Janus Case Study</a>
 </p>
 
 ---
@@ -21,12 +21,15 @@ RealOptions Strategy Lab is a zero-backend decision workspace for a head of stra
 ## Product surfaces
 
 - **Overview (`index.html`)** — neutral product home, workflow explanation, portfolio summary, and case-study library.
+- **Decision templates (`lab/templates.html`)** — modular starting points for partnership/JV, restructuring, build/buy/partner, and general staged-investment decisions.
 - **Strategy portfolio (`lab/portfolio.html`)** — compares initiatives using a common economic unit, next-stage capital, management capacity, timing, scenarios, and binding gates.
-- **Decision workbench (`lab/index.html`)** — compares alternatives inside one decision using editable assumptions, provenance, seeded Monte Carlo, sensitivity analysis, and a copyable memo.
+- **Decision workbench (`lab/index.html`)** — compares alternatives inside one decision using editable option framing, add/remove paths, editable assumptions, provenance, seeded Monte Carlo, sensitivity analysis, and a copyable memo.
 - **Generic starter (`lab/cases/case000-starter.js`)** — an editable commit-now versus stage-and-learn versus defer analysis.
 - **Case-study library (`cases/`)** — full worked examples that remain separate from the generic product.
 
 Browser drafts are isolated by case and schema version. Portfolio and decision JSON can be exported for review or transfer. The portfolio deliberately funds only the next reversible tranche and does not turn qualitative judgment into a composite financial score.
+
+The reusable modules are scaffolding, not recommendations. Rename the paths, change their option types, rewrite their next gates and stop rules, add or remove alternatives, and replace every illustrative input before using the result in a live decision.
 
 - **Case 001 — Janus Henderson:** the original deep M&A analysis is preserved at `cases/janus-henderson/index.html` and remains accessible from the product sidebar.
 - **Case 002 — DAM:** compares manager-first and infrastructure-first sequencing using explicitly illustrative inputs and binding governance gates.

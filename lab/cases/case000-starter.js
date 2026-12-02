@@ -4,6 +4,8 @@ window.DecisionLabCases = window.DecisionLabCases || {};
 window.DecisionLabCases['case000-starter'] = {
   id: 'case000-starter',
   schemaVersion: 1,
+  kind: 'template',
+  category: 'General',
   shortName: 'New analysis — staged investment',
   title: 'Should we commit now, stage the investment, or wait?',
   context: 'Replace this text with the strategic decision, the uncertainty that matters, and why a decision is required now. Edit the assumptions below to reflect your economics and evidence.',
