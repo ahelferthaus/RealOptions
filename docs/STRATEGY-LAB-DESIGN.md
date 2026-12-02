@@ -4,7 +4,7 @@
 **Repo:** `C:\Users\ahelf\Dev\RealOptions`
 **Positioning:** An AI-assisted strategic decision tool. The human owns the decision, the parameters, and the judgment; AI drafts assumptions and frames options; data grounds the ranges. Real options logic (defer, stage, expand, switch, abandon) is the analytical spine.
 
-The Lab is a new sub-app in `lab/`. The shipped JHG analysis (`index.html`) stays frozen as Case Study 001 (`docs/case-studies/CASE-STUDY-001-janus-henderson.md`). The Lab follows the repo's convention: static, no build step, no bundler — open `lab/index.html` in a browser.
+The Lab lives in `lab/` behind a generic product shell at `index.html`. The shipped JHG analysis moved to `cases/janus-henderson/index.html` and stays frozen as Case Study 001 (`docs/case-studies/CASE-STUDY-001-janus-henderson.md`). The repository remains static with no build step or bundler.
 
 ## 1. Decision schema
 

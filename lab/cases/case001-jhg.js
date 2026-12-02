@@ -1,7 +1,7 @@
 // Case Study 001 — the Janus Henderson shareholder decision, re-expressed in the
 // generic DecisionLab schema. Numbers are frozen at Mar 24, 2026 (see
 // docs/case-studies/CASE-STUDY-001-janus-henderson.md); the full-depth original
-// analysis remains the 10-tab app at the repo root.
+// analysis remains the full-depth app at cases/janus-henderson/index.html.
 window.DecisionLabCases = window.DecisionLabCases || {};
 window.DecisionLabCases['case001-jhg'] = {
   id: 'case001-jhg',

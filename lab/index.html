@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RealOptions Strategy Lab</title>
+<link rel="stylesheet" href="../product-shell.css">
 <style>
   :root {
     --ink: #1c2733;
@@ -24,6 +25,8 @@
   h2 { font-size: 1.05rem; margin: 0 0 12px; letter-spacing: 0.02em; text-transform: uppercase; color: var(--muted); }
   .step { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 20px; }
   .context { color: var(--muted); margin: 6px 0 0; max-width: 78ch; }
+  .title-input { display: block; width: 100%; padding: 0; border: 0; background: transparent; font-size: 1.5rem; font-weight: 700; color: var(--ink); }
+  .context-input { display: block; width: 100%; min-height: 66px; margin-top: 5px; padding: 8px; color: var(--muted); resize: vertical; }
   .meta-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 14px; align-items: end; }
   .meta-row label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
   .meta-row input { width: 110px; }
@@ -74,22 +77,42 @@
 </style>
 </head>
 <body>
+<div class="ro-shell">
+<aside class="ro-sidebar" aria-label="Product navigation">
+  <a class="ro-brand" href="../index.html"><span class="ro-brand-mark">RO</span><strong>RealOptions</strong><span>Strategy Lab</span></a>
+  <div class="ro-nav-label">Workspace</div>
+  <nav class="ro-nav">
+    <a href="../index.html"><span class="ro-nav-icon">⌂</span>Overview</a>
+    <a href="portfolio.html"><span class="ro-nav-icon">▦</span>Strategy portfolio</a>
+    <a class="active" href="index.html"><span class="ro-nav-icon">◇</span>Decision workbench</a>
+    <a href="index.html?case=case000-starter"><span class="ro-nav-icon">＋</span>New analysis</a>
+  </nav>
+  <div class="ro-nav-label">Case studies</div>
+  <nav class="ro-nav">
+    <a href="../cases/janus-henderson/index.html"><span class="ro-nav-icon">JH</span>Janus Henderson</a>
+    <a href="index.html?case=case002-dam"><span class="ro-nav-icon">DA</span>Digital asset manager</a>
+  </nav>
+  <p class="ro-sidebar-note">Edit a worked case or start from the generic staged-investment template.</p>
+</aside>
+<main class="ro-main">
 <div class="wrap">
 
   <!-- Step 1: decision header -->
   <div class="step" id="decisionHeader">
     <h2>Step 1 · The decision</h2>
-    <h1 id="decisionTitle"></h1>
-    <p class="context" id="decisionContext"></p>
+    <label for="decisionTitle" class="hint">Decision question</label>
+    <input class="title-input" id="decisionTitle" aria-label="Decision question">
+    <label for="decisionContext" class="hint">Context</label>
+    <textarea class="context-input" id="decisionContext" aria-label="Decision context"></textarea>
     <div class="meta-row">
       <div><label for="casePicker">Case</label><select id="casePicker"></select></div>
-      <div><label>Decider</label><span id="decisionDecider"></span></div>
-      <div><label>As of</label><span id="decisionAsOf"></span></div>
-      <div><label>Unit</label><span id="decisionUnit"></span></div>
+      <div><label for="decisionDecider">Decider</label><input id="decisionDecider"></div>
+      <div><label for="decisionAsOf">As of</label><input id="decisionAsOf" type="date"></div>
+      <div><label for="decisionUnit">Unit</label><input id="decisionUnit"></div>
       <div><label for="horizonInput">Horizon (years)</label><input id="horizonInput" type="number" step="0.25" min="0"></div>
       <div><label for="discountInput">Discount rate (annual)</label><input id="discountInput" type="number" step="0.005" min="0" max="1"></div>
     </div>
-    <p class="hint">Pick a case above — edits persist per case. Case 001's full original analysis lives in the <a href="../index.html">10-tab case study app</a>.</p>
+    <p class="hint">Pick a worked case or the generic starter above — edits persist per case. The full <a href="../cases/janus-henderson/index.html">Janus Henderson case study</a> remains available from the sidebar. For multi-project capital and timing decisions, open the <a href="portfolio.html">Strategy portfolio</a>.</p>
   </div>
 
   <!-- Step 2: options -->
@@ -137,8 +160,11 @@
   </div>
 
 </div>
+</main>
+</div>
 
 <script src="decisionModel.js"></script>
+<script src="cases/case000-starter.js"></script>
 <script src="cases/case001-jhg.js"></script>
 <script src="cases/case002-dam.js"></script>
 <script>
@@ -149,8 +175,12 @@
   var STORAGE_PREFIX = 'realOptionsStrategyLab';
   var LEGACY_KEY = 'realOptionsStrategyLabV1'; // pre-registry key (Case 001 only)
   var ACTIVE_KEY = STORAGE_PREFIX + ':activeCase';
-  var activeCaseId = localStorage.getItem(ACTIVE_KEY);
-  if (!activeCaseId || !window.DecisionLabCases[activeCaseId]) activeCaseId = 'case001-jhg';
+  var requestedCaseId = new URLSearchParams(window.location.search).get('case');
+  var activeCaseId = requestedCaseId && window.DecisionLabCases[requestedCaseId]
+    ? requestedCaseId
+    : localStorage.getItem(ACTIVE_KEY);
+  if (!activeCaseId || !window.DecisionLabCases[activeCaseId]) activeCaseId = 'case000-starter';
+  localStorage.setItem(ACTIVE_KEY, activeCaseId);
   var decision = loadDecision(activeCaseId);
 
   function schemaVersionOf(id) {
@@ -218,11 +248,11 @@
 
   function renderHeader() {
     renderCasePicker();
-    document.getElementById('decisionTitle').textContent = decision.title;
-    document.getElementById('decisionContext').textContent = decision.context;
-    document.getElementById('decisionDecider').textContent = decision.decider;
-    document.getElementById('decisionAsOf').textContent = decision.asOf;
-    document.getElementById('decisionUnit').textContent = decision.unit;
+    document.getElementById('decisionTitle').value = decision.title;
+    document.getElementById('decisionContext').value = decision.context;
+    document.getElementById('decisionDecider').value = decision.decider;
+    document.getElementById('decisionAsOf').value = decision.asOf;
+    document.getElementById('decisionUnit').value = decision.unit;
     document.getElementById('horizonInput').value = decision.horizonYears;
     document.getElementById('discountInput').value = decision.discountRate;
   }
@@ -231,6 +261,16 @@
   });
   document.getElementById('discountInput').addEventListener('change', function() {
     decision.discountRate = Number(this.value) || 0; save(); invalidateResults();
+  });
+  ['decisionTitle', 'decisionContext', 'decisionDecider', 'decisionAsOf', 'decisionUnit'].forEach(function(id) {
+    document.getElementById(id).addEventListener('change', function() {
+      var field = {
+        decisionTitle: 'title', decisionContext: 'context', decisionDecider: 'decider',
+        decisionAsOf: 'asOf', decisionUnit: 'unit'
+      }[id];
+      decision[field] = this.value.trim();
+      save(); invalidateResults();
+    });
   });
 
   // ---- Step 2 ----

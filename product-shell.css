@@ -1,0 +1,108 @@
+:root {
+  --ro-navy: #102a43;
+  --ro-blue: #1769aa;
+  --ro-blue-soft: #eaf3fa;
+  --ro-ink: #172b3a;
+  --ro-muted: #667786;
+  --ro-line: #dce5eb;
+  --ro-paper: #f4f7f9;
+  --ro-card: #ffffff;
+  --ro-green: #18794e;
+  --ro-amber: #9a6700;
+  --ro-red: #b42318;
+  --ro-shadow: 0 12px 32px rgba(16, 42, 67, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+.ro-shell {
+  min-height: 100vh;
+  background: var(--ro-paper);
+}
+
+.ro-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 244px;
+  padding: 24px 16px;
+  background: var(--ro-navy);
+  color: #fff;
+  overflow-y: auto;
+  z-index: 50;
+}
+
+.ro-brand {
+  display: block;
+  padding: 0 10px 22px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.ro-brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255,255,255,.28);
+  border-radius: 10px;
+  background: rgba(255,255,255,.08);
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+
+.ro-brand strong { display: block; font-size: 1rem; letter-spacing: .01em; }
+.ro-brand span:last-child { color: #b8c9d8; font-size: .75rem; }
+
+.ro-nav-label {
+  margin: 18px 10px 7px;
+  color: #8fa8bb;
+  font-size: .66rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.ro-nav { display: grid; gap: 4px; }
+.ro-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: #dbe7ef;
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 600;
+}
+.ro-nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
+.ro-nav a.active { background: #fff; color: var(--ro-navy); }
+.ro-nav-icon { width: 20px; text-align: center; opacity: .9; }
+
+.ro-sidebar-note {
+  margin: 24px 10px 0;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255,255,255,.13);
+  color: #9fb4c4;
+  font-size: .72rem;
+  line-height: 1.5;
+}
+
+.ro-main { min-height: 100vh; margin-left: 244px; }
+
+.ro-mobile-bar { display: none; }
+
+@media (max-width: 860px) {
+  .ro-sidebar {
+    position: static;
+    width: auto;
+    padding: 12px 14px;
+  }
+  .ro-brand { display: inline-flex; align-items: center; gap: 10px; padding: 4px 6px 10px; }
+  .ro-brand-mark { width: 30px; height: 30px; margin: 0; }
+  .ro-brand span:last-child, .ro-nav-label, .ro-sidebar-note { display: none; }
+  .ro-nav { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; }
+  .ro-nav a { min-width: max-content; min-height: 36px; padding: 7px 9px; }
+  .ro-main { margin-left: 0; }
+}

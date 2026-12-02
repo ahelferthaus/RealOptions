@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Janus Henderson M&A Real Options Analysis — a static, single-page web application for strategic decision-making around competing acquisition proposals (Trian Fund Management vs Victory Capital). Implements real options valuation (binomial tree, Black-Scholes, Monte Carlo) to evaluate M&A scenarios.
+RealOptions Strategy Lab — a static decision-support product for comparing staged strategic commitments under uncertainty. It includes a cross-project portfolio workbench, a reusable single-decision Monte Carlo engine, and isolated worked case studies. Janus Henderson is the founding case study, not the product shell.
 
 ## Development
 
@@ -12,19 +12,24 @@ No build process, package manager, or bundler. Open `index.html` directly in a b
 
 ## Architecture
 
-The app has **two parallel architectures** in the same repo:
+### Product shell
 
-### 1. Single-Page App (index.html) — Primary
-`index.html` is a self-contained SPA with inline `<style>` and `<script>` blocks. Tab-based navigation (`showTab()`) switches between sections: Dashboard, Calculator, Scenarios, Overlap, Charts, Insights. All calculation logic (binomial option pricing, Black-Scholes, overlap risk) is embedded inline. Chart.js is loaded from CDN.
+- `index.html` — generic landing page and case-study library.
+- `product-shell.css` — shared sidebar/navigation system.
+- `lab/portfolio.html` + `lab/portfolioModel.js` — editable head-of-strategy portfolio and next-stage allocation model.
+- `lab/index.html` + `lab/decisionModel.js` — reusable four-step single-decision workbench.
+- `lab/cases/` — registered decision templates and worked cases. `case000-starter.js` is the generic starting point.
+- `cases/janus-henderson/index.html` — preserved full-depth Janus M&A case, with dependencies rebased to the repository root.
 
-### 2. Multi-file modules — Extended/Unused
-Separate JS/CSS files exist but are **not linked from index.html**. They appear to be a planned refactor or extended version:
+### Legacy analytical modules
+
+The root also retains modules from the earlier Janus application and an abandoned multi-page refactor:
 
 | File | Purpose |
 |------|---------|
 | `realOptions.js` | `RealOptionsCalculator` class — full binomial tree, Monte Carlo, sensitivity engine |
 | `advancedRealOptions.js` | Standalone functions for wait/abandon/switch/compound options |
-| `app.js` | App controller — event listeners, recommendation engine, live ticker |
+| `app.js` | Legacy app controller — event listeners, recommendation engine, live ticker |
 | `charts.js` | Chart.js configurations with brand colors (`BRAND_COLORS` object) |
 | `spa.js` | Tab navigation + overlap calculator (duplicates logic in index.html) |
 | `overlap.js` | Client overlap calculator with Venn/heatmap charts |
@@ -32,7 +37,7 @@ Separate JS/CSS files exist but are **not linked from index.html**. They appear 
 | `insights.js` | Insight card animations, scenario chart |
 | `pathways.js` | Cost transformation and synergy charts |
 
-Each standalone JS file (`overlap.js`, `risk.js`, `insights.js`, `pathways.js`) has its own `initNavigation()` function, suggesting they were designed for a multi-page version.
+`strategyData.js`, `strategyEngine.js`, and `strategyPlatform.js` are still loaded by the Janus case study. Other standalone modules are retained legacy code and are not part of the generic product shell.
 
 ### CSS Files
 - `styles.css` — main stylesheet (likely for the multi-file version)
@@ -57,8 +62,6 @@ Each standalone JS file (`overlap.js`, `risk.js`, `insights.js`, `pathways.js`) 
 --warning: #F5A623
 ```
 
-## Known Issues
+## Verification
 
-- `spa.js` defines `initOverlapCalculator()` twice (lines 42 and 56)
-- The standalone JS modules are not wired into `index.html` — all live logic is inline in the HTML file
-- `advancedRealOptions.js` references `math.erf()` (line 5) instead of `Math.erf()` — would throw at runtime
+Run `node lab/tests/run-tests.js`. The suite validates the starter, both worked cases, portfolio constraints, hard gates, deterministic simulation, memo output, and shell routing.

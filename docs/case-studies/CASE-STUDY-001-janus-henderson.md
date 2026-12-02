@@ -1,7 +1,7 @@
 # Case Study 001 — Janus Henderson M&A Real Options Analysis
 
 **Status:** Preserved / frozen. This is the founding case study of RealOptions Strategy Lab.
-**Artifact:** The live 10-tab single-page app at `index.html` (deployed: https://ahelferthaus.github.io/RealOptions/). Do not modify it except for factual "as-of" banners; it is the historical record.
+**Artifact:** The full-depth single-page app at `cases/janus-henderson/index.html` (deployed: https://ahelferthaus.github.io/RealOptions/cases/janus-henderson/). Do not modify its analysis except for factual "as-of" banners; it is the historical record.
 
 ## The situation
 

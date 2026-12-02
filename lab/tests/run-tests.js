@@ -9,7 +9,7 @@ const path = require('path');
 const vm = require('vm');
 
 const LAB_DIR = path.join(__dirname, '..');
-const LAB_FILES = ['decisionModel.js', 'cases/case001-jhg.js', 'cases/case002-dam.js'];
+const LAB_FILES = ['decisionModel.js', 'portfolioModel.js', 'cases/case000-starter.js', 'cases/case001-jhg.js', 'cases/case002-dam.js'];
 const VALID_SOURCES = ['human', 'ai-draft', 'data', 'illustrative', 'ceo-estimate', 'validated'];
 
 function loadLab() {
@@ -40,15 +40,51 @@ function assertEqual(a, b, msg) {
 
 const win = loadLab();
 const Lab = win.DecisionLab;
+const Portfolio = win.PortfolioLab;
 const cases = win.DecisionLabCases;
 
 // ---- Loading & registry ----
 
-test('scripts load and register both cases', () => {
+test('scripts load and register starter plus both cases', () => {
   assert(Lab, 'DecisionLab missing');
+  assert(cases['case000-starter'], 'generic starter missing');
   assert(cases['case001-jhg'], 'case001 missing');
   assert(cases['case002-dam'], 'case002 missing');
-  assertEqual(Object.keys(cases).length, 2, 'unexpected case count');
+  assertEqual(Object.keys(cases).length, 3, 'unexpected case count');
+});
+
+// ---- Executive portfolio workbench ----
+
+test('portfolio model loads with a valid common-unit example portfolio', () => {
+  assert(Portfolio, 'PortfolioLab missing');
+  const portfolio = Portfolio.defaults();
+  assertEqual(portfolio.unit, '$M', 'portfolio must use a single economic unit');
+  assert(portfolio.projects.length >= 4, 'portfolio needs representative projects');
+  assertEqual(Portfolio.validatePortfolio(portfolio).length, 0, 'example portfolio invalid');
+});
+
+test('portfolio recommendation obeys capital, capacity, and hard gates', () => {
+  const portfolio = Portfolio.defaults();
+  const result = Portfolio.recommend(portfolio, 'base');
+  assert(result.capitalUsed <= portfolio.capitalBudget + 1e-9, 'capital budget exceeded');
+  assert(result.capacityUsed <= portfolio.capacityBudget + 1e-9, 'capacity budget exceeded');
+  const gated = result.rows.find(r => r.project.id === 'digital-assets');
+  assert(gated, 'gated DAM project missing');
+  assertEqual(gated.recommendation, 'Resolve gate', 'gated work was funded');
+  assert(result.funded.every(r => !r.blocked), 'a blocked project entered funded set');
+});
+
+test('portfolio scenarios change funding economics and brief is decision-ready', () => {
+  const portfolio = Portfolio.defaults();
+  const base = Portfolio.recommend(portfolio, 'base');
+  const downside = Portfolio.recommend(portfolio, 'downside');
+  const baseValue = base.rows.find(r => r.project.id === 'private-credit').value;
+  const downValue = downside.rows.find(r => r.project.id === 'private-credit').value;
+  assert(downValue < baseValue, 'downside scenario did not reduce value');
+  const brief = Portfolio.portfolioMemo(portfolio, base);
+  assert(brief.includes('Recommendation:'), 'brief lacks recommendation');
+  assert(brief.includes('Decision calendar'), 'brief lacks calendar');
+  assert(brief.includes('not approval of total program spend'), 'brief lacks next-stage discipline');
 });
 
 test('case ids match registry keys and are distinct', () => {
@@ -57,7 +93,7 @@ test('case ids match registry keys and are distinct', () => {
 
 // ---- Schema & case validity ----
 
-for (const id of ['case001-jhg', 'case002-dam']) {
+for (const id of ['case000-starter', 'case001-jhg', 'case002-dam']) {
   test('validateDecision passes for ' + id, () => {
     const issues = Lab.validateDecision(cases[id]);
     assertEqual(issues.length, 0, 'issues: ' + issues.join(' | '));
@@ -153,7 +189,7 @@ test('composite payoff kinds (sum/product) evaluate correctly', () => {
   assertEqual(stats.mean, 3 * 4 - 5, 'sum/product arithmetic wrong');
 });
 
-for (const id of ['case001-jhg', 'case002-dam']) {
+for (const id of ['case000-starter', 'case001-jhg', 'case002-dam']) {
   test('compareOptions runs and returns sane stats for ' + id, () => {
     const decision = cases[id];
     const comparison = Lab.compareOptions(decision, 4000);
@@ -173,7 +209,7 @@ for (const id of ['case001-jhg', 'case002-dam']) {
 
 test('seeded engine is deterministic across independent loads', () => {
   const win2 = loadLab();
-  for (const id of ['case001-jhg', 'case002-dam']) {
+  for (const id of ['case000-starter', 'case001-jhg', 'case002-dam']) {
     const a = Lab.compareOptions(cases[id], 4000).results.map(r => r.optionId + ':' + r.mean);
     const b = win2.DecisionLab.compareOptions(win2.DecisionLabCases[id], 4000).results.map(r => r.optionId + ':' + r.mean);
     assertEqual(a.join('|'), b.join('|'), id + ' not reproducible');
@@ -254,11 +290,28 @@ test('case001 memo keeps its v1 shape (no governance sections, drafts warning in
 
 test('lab/index.html wires the registry, picker, and namespaced storage', () => {
   const html = fs.readFileSync(path.join(LAB_DIR, 'index.html'), 'utf8');
+  assert(html.includes('cases/case000-starter.js'), 'generic starter script tag missing');
   assert(html.includes('cases/case001-jhg.js'), 'case001 script tag missing');
   assert(html.includes('cases/case002-dam.js'), 'case002 script tag missing');
   assert(html.includes('id="casePicker"'), 'case picker missing');
   assert(html.includes("STORAGE_PREFIX + ':' + id + ':v'"), 'storage key not namespaced by case/version');
   assert(!html.includes("localStorage.setItem(LEGACY_KEY"), 'must not write the legacy un-namespaced key');
+});
+
+test('executive portfolio workbench is linked from both app entry points', () => {
+  const labHtml = fs.readFileSync(path.join(LAB_DIR, 'index.html'), 'utf8');
+  const rootHtml = fs.readFileSync(path.join(LAB_DIR, '..', 'index.html'), 'utf8');
+  assert(labHtml.includes('href="portfolio.html"'), 'Lab does not link the portfolio workbench');
+  assert(rootHtml.includes("lab/portfolio.html"), 'Root app does not link the portfolio workbench');
+});
+
+test('generic product shell preserves Janus as a case study', () => {
+  const rootHtml = fs.readFileSync(path.join(LAB_DIR, '..', 'index.html'), 'utf8');
+  const janusHtml = fs.readFileSync(path.join(LAB_DIR, '..', 'cases', 'janus-henderson', 'index.html'), 'utf8');
+  assert(rootHtml.includes('cases/janus-henderson/index.html'), 'Root sidebar does not link Janus');
+  assert(rootHtml.includes('RealOptions Strategy Lab'), 'Root page is not the generic product shell');
+  assert(janusHtml.includes('../../index.html'), 'Janus case lacks route back to product');
+  assert(janusHtml.includes('../../strategyEngine.js'), 'Janus dependencies were not rebased');
 });
 
 // ---- Summary ----

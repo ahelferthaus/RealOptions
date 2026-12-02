@@ -1,37 +1,45 @@
 <p align="center">
-  <strong>Janus Henderson M&A Real Options Analysis</strong><br>
-  <em>An independent, multi-framework analytical tool for evaluating the JHG acquisition landscape</em>
+  <strong>RealOptions Strategy Lab</strong><br>
+  <em>Decision support for staged strategic commitments under uncertainty</em>
 </p>
 
 <p align="center">
-  <a href="https://ahelferthaus.github.io/RealOptions/">Live App</a> · <a href="#analytical-tabs">Features</a> · <a href="#theoretical-foundations">Theory</a> · <a href="#disclaimer">Disclaimer</a>
+  <a href="https://ahelferthaus.github.io/RealOptions/">Live App</a> · <a href="https://ahelferthaus.github.io/RealOptions/lab/portfolio.html">Strategy Portfolio</a> · <a href="https://ahelferthaus.github.io/RealOptions/lab/">Decision Workbench</a> · <a href="https://ahelferthaus.github.io/RealOptions/cases/janus-henderson/">Janus Case Study</a>
 </p>
 
 ---
 
-> **This analysis reflects only external views and analysis based on an outsider perspective and incomplete information.** All data is derived from publicly available sources. No non-public or proprietary information from any party is used or reflected.
+> The application supports analytical judgment; it does not replace legal, compliance, financial, or investment approval. Modeled economics never override a binding governance gate.
 
 ---
 ## Overview
 
-A single-page, interactive web application for strategic decision-making around competing acquisition proposals for Janus Henderson Group (JHG). The tool combines quantitative real options valuation with six corporate strategy frameworks, comparable deal analysis, and interactive synergy modeling — all in the browser with no backend.
+RealOptions Strategy Lab is a zero-backend decision workspace for a head of strategy comparing projects and choices across different time horizons. It makes the value of staging, learning, waiting, expanding, switching, and abandoning explicit while keeping assumptions, evidence gates, and stop rules visible.
 
 **Live site:** [ahelferthaus.github.io/RealOptions](https://ahelferthaus.github.io/RealOptions/)
 
-## Strategy Lab
+## Product surfaces
 
-The repository also includes a zero-backend decision lab at `lab/index.html`. It supports multiple, versioned cases, keeps browser drafts isolated by case, records assumption provenance, and separates modeled economics from binding governance gates.
+- **Overview (`index.html`)** — neutral product home, workflow explanation, portfolio summary, and case-study library.
+- **Strategy portfolio (`lab/portfolio.html`)** — compares initiatives using a common economic unit, next-stage capital, management capacity, timing, scenarios, and binding gates.
+- **Decision workbench (`lab/index.html`)** — compares alternatives inside one decision using editable assumptions, provenance, seeded Monte Carlo, sensitivity analysis, and a copyable memo.
+- **Generic starter (`lab/cases/case000-starter.js`)** — an editable commit-now versus stage-and-learn versus defer analysis.
+- **Case-study library (`cases/`)** — full worked examples that remain separate from the generic product.
 
-- Case 001 preserves the original JHG example.
-- Case 002 evaluates DAM's manager-first versus infrastructure-first sequencing using explicitly illustrative inputs.
+Browser drafts are isolated by case and schema version. Portfolio and decision JSON can be exported for review or transfer. The portfolio deliberately funds only the next reversible tranche and does not turn qualitative judgment into a composite financial score.
+
+- **Case 001 — Janus Henderson:** the original deep M&A analysis is preserved at `cases/janus-henderson/index.html` and remains accessible from the product sidebar.
+- **Case 002 — DAM:** compares manager-first and infrastructure-first sequencing using explicitly illustrative inputs and binding governance gates.
 - Run the regression checks with `node lab/tests/run-tests.js`.
 - Read the durable Case 002 result in `docs/DAM_CASE_002_DECISION_MEMO.md`.
 
 Case 002 is decision support, not validated economics. Its legal, compliance, administrator, provider, and security gates cannot be overridden by expected value.
 
-## Analytical Tabs
+## Janus Henderson case study
 
-The application is organized into **10 tabs**, each addressing a different dimension of the M&A situation:
+The founding Janus Henderson application is retained as a detailed worked example. It combines real-options valuation with M&A scenario analysis, strategic frameworks, comparable transactions, client-overlap risk, and synergy modeling.
+
+Its analytical tabs include:
 
 | Tab | Purpose |
 |-----|---------|
@@ -204,7 +212,7 @@ Curated links to coverage from Bloomberg, Seeking Alpha, BusinessWire, PLANADVIS
 
 | Component | Detail |
 |-----------|--------|
-| Architecture | Single-page app — all logic inline in `index.html` |
+| Architecture | Static product shell, portfolio workbench, decision engine, and isolated case studies |
 | Frontend | Vanilla HTML5, CSS3, JavaScript (ES6+) |
 | Charts | [Chart.js 4.4.1](https://www.chartjs.org/) via CDN |
 | Fonts | [Inter](https://rsms.me/inter/) via Google Fonts |
