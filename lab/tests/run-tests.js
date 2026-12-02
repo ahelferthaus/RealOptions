@@ -15,6 +15,9 @@ const LAB_FILES = [
   'cases/template-partnership-jv.js',
   'cases/template-restructuring.js',
   'cases/template-build-buy-partner.js',
+  'cases/template-acquire-divest.js',
+  'cases/template-market-entry.js',
+  'cases/template-capital-capacity.js',
   'cases/case001-jhg.js', 'cases/case002-dam.js'
 ];
 const VALID_SOURCES = ['human', 'ai-draft', 'data', 'illustrative', 'ceo-estimate', 'validated'];
@@ -54,18 +57,21 @@ const TEMPLATE_IDS = [
   'case000-starter',
   'template-partnership-jv',
   'template-restructuring',
-  'template-build-buy-partner'
+  'template-build-buy-partner',
+  'template-acquire-divest',
+  'template-market-entry',
+  'template-capital-capacity'
 ];
 
 // ---- Loading & registry ----
 
-test('scripts load and register four templates plus both cases', () => {
+test('scripts load and register seven templates plus both cases', () => {
   assert(Lab, 'DecisionLab missing');
   assert(cases['case000-starter'], 'generic starter missing');
   assert(cases['case001-jhg'], 'case001 missing');
   assert(cases['case002-dam'], 'case002 missing');
   for (const id of TEMPLATE_IDS) assert(cases[id], id + ' missing');
-  assertEqual(Object.keys(cases).length, 6, 'unexpected case count');
+  assertEqual(Object.keys(cases).length, 9, 'unexpected case count');
 });
 
 test('strategy modules are identified as templates with a commit-now baseline', () => {
@@ -317,6 +323,9 @@ test('lab/index.html wires the registry, picker, and namespaced storage', () => 
   assert(html.includes('cases/template-partnership-jv.js'), 'partnership/JV template script tag missing');
   assert(html.includes('cases/template-restructuring.js'), 'restructuring template script tag missing');
   assert(html.includes('cases/template-build-buy-partner.js'), 'build/buy/partner template script tag missing');
+  assert(html.includes('cases/template-acquire-divest.js'), 'acquire/divest template script tag missing');
+  assert(html.includes('cases/template-market-entry.js'), 'market-entry template script tag missing');
+  assert(html.includes('cases/template-capital-capacity.js'), 'capital-capacity template script tag missing');
   assert(html.includes('cases/case001-jhg.js'), 'case001 script tag missing');
   assert(html.includes('cases/case002-dam.js'), 'case002 script tag missing');
   assert(html.includes('id="casePicker"'), 'case picker missing');

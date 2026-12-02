@@ -21,7 +21,7 @@ RealOptions Strategy Lab is a zero-backend decision workspace for a head of stra
 ## Product surfaces
 
 - **Overview (`index.html`)** — neutral product home, workflow explanation, portfolio summary, and case-study library.
-- **Decision templates (`lab/templates.html`)** — modular starting points for partnership/JV, restructuring, build/buy/partner, and general staged-investment decisions.
+- **Decision templates (`lab/templates.html`)** — seven modular starting points spanning partnership/JV, restructuring, build/buy/partner, acquisition/divestiture, market entry/product launch, capacity/infrastructure, and general staged-investment decisions.
 - **Strategy portfolio (`lab/portfolio.html`)** — compares initiatives using a common economic unit, next-stage capital, management capacity, timing, scenarios, and binding gates.
 - **Decision workbench (`lab/index.html`)** — compares alternatives inside one decision using editable option framing, add/remove paths, editable assumptions, provenance, seeded Monte Carlo, sensitivity analysis, and a copyable memo.
 - **Generic starter (`lab/cases/case000-starter.js`)** — an editable commit-now versus stage-and-learn versus defer analysis.
@@ -35,6 +35,7 @@ The reusable modules are scaffolding, not recommendations. Rename the paths, cha
 - **Case 002 — DAM:** compares manager-first and infrastructure-first sequencing using explicitly illustrative inputs and binding governance gates.
 - Run the regression checks with `node lab/tests/run-tests.js`.
 - Read the durable Case 002 result in `docs/DAM_CASE_002_DECISION_MEMO.md`.
+- Read the current literature, competitor, positioning, and commercialization review in `docs/PRODUCT-MARKET-REVIEW.md`.
 
 Case 002 is decision support, not validated economics. Its legal, compliance, administrator, provider, and security gates cannot be overridden by expected value.
 
